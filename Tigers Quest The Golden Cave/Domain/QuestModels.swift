@@ -367,6 +367,80 @@ enum QuestCatalog {
     }
 }
 
+enum BrazierOath: String, Codable, CaseIterable, Identifiable {
+    case quietPouch
+    case heavyStaff
+    case rubyHunger
+
+    var id: String { rawValue }
+
+    var title: String {
+        switch self {
+        case .quietPouch: "Quiet Pouch"
+        case .heavyStaff: "Heavy Staff"
+        case .rubyHunger: "Ruby Hunger"
+        }
+    }
+
+    var symbol: String {
+        switch self {
+        case .quietPouch: "bag.fill"
+        case .heavyStaff: "wand.and.stars"
+        case .rubyHunger: "diamond.fill"
+        }
+    }
+
+    var vow: String {
+        switch self {
+        case .quietPouch: "Take less from the caves. The foes sleep lighter."
+        case .heavyStaff: "Put the staff behind every blow. The ward thins."
+        case .rubyHunger: "Pull more rubies. The curse hits harder."
+        }
+    }
+
+    var boon: String {
+        switch self {
+        case .quietPouch: "Weaker foes"
+        case .heavyStaff: "Harder strikes"
+        case .rubyHunger: "More rubies"
+        }
+    }
+
+    var cost: String {
+        switch self {
+        case .quietPouch: "Less loot"
+        case .heavyStaff: "Thinner ward"
+        case .rubyHunger: "Harder hits"
+        }
+    }
+
+    func shaped(_ foe: Foe) -> Foe {
+        var next = foe
+        switch self {
+        case .quietPouch:
+            next.maxHealth = max(12, Int((Double(foe.maxHealth) * 0.85).rounded()))
+            next.power = max(1, foe.power - 1)
+            next.gold = max(4, Int((Double(foe.gold) * 0.6).rounded()))
+            next.gems = max(0, foe.gems > 1 ? foe.gems - 1 : foe.gems)
+        case .heavyStaff:
+            break
+        case .rubyHunger:
+            next.power = foe.power + 2
+            next.maxHealth = foe.maxHealth + 4
+            next.gems = foe.gems + max(1, foe.gems)
+        }
+        return next
+    }
+
+    var strikeBonus: Int {
+        self == .heavyStaff ? 2 : 0
+    }
+
+    var wardPenalty: Int {
+        self == .heavyStaff ? 3 : 0
+    }
+}
+
 struct FightOffer: Identifiable, Equatable {
     let id = UUID()
     var foe: Foe
@@ -374,4 +448,5 @@ struct FightOffer: Identifiable, Equatable {
     var staffRank: Int
     var armorRank: Int
     var playerMax: Int
+    var oath: BrazierOath
 }

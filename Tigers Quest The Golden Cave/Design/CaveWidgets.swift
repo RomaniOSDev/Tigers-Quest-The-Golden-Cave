@@ -144,6 +144,88 @@ struct PouchWidget: View {
     }
 }
 
+struct BrazierOathPicker: View {
+    var selected: BrazierOath
+    var onSelect: (BrazierOath) -> Void
+
+    @Environment(\.caveMetrics) private var metrics
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: metrics.sectionGap) {
+            ForEach(BrazierOath.allCases) { oath in
+                Button {
+                    onSelect(oath)
+                } label: {
+                    oathRow(oath, isSelected: oath == selected)
+                }
+                .buttonStyle(.plain)
+                .frame(minHeight: 44)
+                .accessibilityLabel(oath.title)
+                .accessibilityValue(oath == selected ? "Sworn" : "Not sworn")
+                .accessibilityHint("\(oath.boon). Cost: \(oath.cost).")
+            }
+        }
+    }
+
+    private func oathRow(_ oath: BrazierOath, isSelected: Bool) -> some View {
+        CavePanel(elevated: false) {
+            HStack(alignment: .top, spacing: 12) {
+                Image(systemName: oath.symbol)
+                    .font(.title3.weight(.semibold))
+                    .foregroundStyle(isSelected ? CavePalette.ink : CavePalette.ember)
+                    .frame(width: 44, height: 44)
+                    .background {
+                        Circle()
+                            .fill(isSelected ? AnyShapeStyle(CaveDepth.emberFill) : AnyShapeStyle(CavePalette.ember.opacity(0.18)))
+                    }
+
+                VStack(alignment: .leading, spacing: 6) {
+                    HStack(spacing: 8) {
+                        Text(oath.title)
+                            .font(CaveType.heading())
+                            .foregroundStyle(CavePalette.ink)
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.85)
+                        Spacer(minLength: 8)
+                        if isSelected {
+                            Text("Sworn")
+                                .font(CaveType.caption(weight: .bold))
+                                .foregroundStyle(CavePalette.gold)
+                                .padding(.horizontal, 8)
+                                .padding(.vertical, 4)
+                                .background(Capsule().fill(CavePalette.gold.opacity(0.18)))
+                        }
+                    }
+
+                    Text(oath.vow)
+                        .font(CaveType.body(.subheadline))
+                        .foregroundStyle(CavePalette.inkDim)
+                        .fixedSize(horizontal: false, vertical: true)
+
+                    ViewThatFits(in: .horizontal) {
+                        HStack(spacing: 8) {
+                            MiniStat(symbol: "arrow.up.heart", text: oath.boon, tint: CavePalette.gold)
+                            MiniStat(symbol: "arrow.down.heart", text: oath.cost, tint: CavePalette.ruby)
+                        }
+                        VStack(alignment: .leading, spacing: 6) {
+                            MiniStat(symbol: "arrow.up.heart", text: oath.boon, tint: CavePalette.gold)
+                            MiniStat(symbol: "arrow.down.heart", text: oath.cost, tint: CavePalette.ruby)
+                        }
+                    }
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+            }
+        }
+        .overlay {
+            RoundedRectangle(cornerRadius: CaveDepth.panelRadius, style: .continuous)
+                .strokeBorder(
+                    isSelected ? CavePalette.gold.opacity(0.75) : Color.clear,
+                    lineWidth: 1.4
+                )
+        }
+    }
+}
+
 struct ShortcutWidget: View {
     var title: String
     var detail: String

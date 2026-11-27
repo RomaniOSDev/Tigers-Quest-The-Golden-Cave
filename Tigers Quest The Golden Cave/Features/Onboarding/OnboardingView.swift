@@ -43,7 +43,7 @@ struct OnboardingView: View {
             symbol: "flame.fill",
             imageName: CaveArtName.homeHero,
             title: "Campfire First",
-            body: "Rest by the fire between halls. Gold stays in the pouch — it never leaves the caves."
+            body: "Rest by the fire between halls. Swear a Brazier Oath before you leave — then keep the gold in the pouch. It never leaves the caves."
         ),
         OnboardingPage(
             id: 1,

@@ -95,6 +95,15 @@ private struct HomeScroll: View {
                     PouchWidget(gold: store.gold, gems: store.gems)
                 }
 
+                CaveSection(
+                    title: "Brazier Oath",
+                    subtitle: "Swear one vow before you leave the fire. It shapes the next fight."
+                ) {
+                    BrazierOathPicker(selected: store.oath) { next in
+                        store.setOath(next)
+                    }
+                }
+
                 CaveSection(title: "Paths", subtitle: "Seals and forge share the same fire.") {
                     LazyVGrid(
                         columns: metrics.shortcutColumns,
@@ -143,19 +152,25 @@ private struct HomeScroll: View {
                 }
 
                 if let offer = store.storyFight {
-                    CaveSection(title: "Threat", subtitle: "Story path. Victory opens the next hall.") {
+                    CaveSection(
+                        title: "Threat",
+                        subtitle: "Story path under \(store.oath.title). Victory opens the next hall."
+                    ) {
                         ThreatCell(
                             foe: offer.foe,
-                            caption: "Defeat \(offer.foe.name) to advance.",
+                            caption: "Defeat \(offer.foe.name) to advance. \(store.oath.boon); \(store.oath.cost.lowercased()).",
                             actionTitle: "Enter the fight",
                             action: { fight = offer }
                         )
                     }
                 } else if let patrol = store.patrol {
-                    CaveSection(title: "Patrol", subtitle: "Gather coins for the seals and the forge.") {
+                    CaveSection(
+                        title: "Patrol",
+                        subtitle: "Gather under \(store.oath.title)."
+                    ) {
                         ThreatCell(
                             foe: patrol.foe,
-                            caption: patrol.foe.threat,
+                            caption: "\(patrol.foe.threat) \(store.oath.boon); \(store.oath.cost.lowercased()).",
                             actionTitle: "Gather coins",
                             action: { fight = patrol }
                         )

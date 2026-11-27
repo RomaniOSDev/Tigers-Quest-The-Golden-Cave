@@ -22,7 +22,8 @@ struct BattleView: View {
                 foe: offer.foe,
                 staffRank: offer.staffRank,
                 armorRank: offer.armorRank,
-                playerMax: offer.playerMax
+                playerMax: offer.playerMax,
+                oath: offer.oath
             )
         )
     }
@@ -68,6 +69,11 @@ struct BattleView: View {
                             maximum: session.playerMax,
                             tint: CavePalette.gold
                         )
+                        Label(session.oath.title, systemImage: session.oath.symbol)
+                            .font(CaveType.caption(.caption, weight: .bold))
+                            .foregroundStyle(CavePalette.ember)
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.85)
                         if session.block > 0 {
                             Text("Ward \(session.block)")
                                 .font(CaveType.caption(.subheadline))
@@ -203,9 +209,21 @@ private struct BattleResultScroll: View {
                                 .font(CaveType.body())
                                 .foregroundStyle(CavePalette.inkDim)
                         } else if outcome == .victory {
-                            Text("\(max(4, session.foe.gold / 2)) coins go into the pouch.")
-                                .font(CaveType.body())
-                                .foregroundStyle(CavePalette.inkDim)
+                            let coins = max(4, session.foe.gold / 2)
+                            if session.oath == .rubyHunger {
+                                Text("\(coins) coins and \(max(1, session.foe.gems)) rubies go into the pouch under Ruby Hunger.")
+                                    .font(CaveType.body())
+                                    .foregroundStyle(CavePalette.inkDim)
+                            } else {
+                                Text("\(coins) coins go into the pouch.")
+                                    .font(CaveType.body())
+                                    .foregroundStyle(CavePalette.inkDim)
+                            }
+                        }
+                        if outcome == .victory {
+                            Text("Oath held: \(session.oath.title).")
+                                .font(CaveType.caption(.subheadline))
+                                .foregroundStyle(CavePalette.ember)
                         }
                         CaveActionButton(title: "Back to the fire", symbol: "flame.fill", action: onDismiss)
                     }
@@ -226,7 +244,8 @@ private struct BattleResultScroll: View {
         advances: true,
         staffRank: 0,
         armorRank: 0,
-        playerMax: 28
+        playerMax: 28,
+        oath: .heavyStaff
     ))
     .environmentObject(QuestStore(defaults: UserDefaults(suiteName: "battle.preview") ?? .standard))
 }

@@ -23,6 +23,7 @@ final class BattleSession: ObservableObject {
     let staffRank: Int
     let armorRank: Int
     let playerMax: Int
+    let oath: BrazierOath
 
     @Published private(set) var foeHealth: Int
     @Published private(set) var playerHealth: Int
@@ -35,15 +36,16 @@ final class BattleSession: ObservableObject {
     private var drawPile: [SpellKind]
     private var discard: [SpellKind] = []
 
-    init(foe: Foe, staffRank: Int, armorRank: Int, playerMax: Int) {
+    init(foe: Foe, staffRank: Int, armorRank: Int, playerMax: Int, oath: BrazierOath) {
         self.foe = foe
         self.staffRank = staffRank
         self.armorRank = armorRank
         self.playerMax = playerMax
+        self.oath = oath
         foeHealth = foe.maxHealth
         playerHealth = playerMax
         drawPile = QuestCatalog.openingDeck().shuffled()
-        log = "Tap a spell. Swipe it up to put the staff behind it."
+        log = "Oath: \(oath.title). Tap a spell. Swipe it up to put the staff behind it."
         draw(upTo: 3)
     }
 
@@ -56,14 +58,26 @@ final class BattleSession: ObservableObject {
         pulse.heavy = strike
 
         if spell == .ward {
-            block = (strike ? 8 : 5) + armorRank * 2
-            log = strike ? "The staff braces a heavier ward (\(block))." : "A ward rises (\(block))."
+            let base = (strike ? 8 : 5) + armorRank * 2
+            block = max(1, base - oath.wardPenalty)
+            if oath == .heavyStaff {
+                log = strike
+                    ? "Heavy Staff thins the braced ward (\(block))."
+                    : "Heavy Staff thins the ward (\(block))."
+            } else {
+                log = strike ? "The staff braces a heavier ward (\(block))." : "A ward rises (\(block))."
+            }
         } else {
-            let harm = spell.baseDamage + staffRank + (strike ? staffRank + 2 : 0)
+            let strikeExtra = strike ? staffRank + 2 + oath.strikeBonus : 0
+            let harm = spell.baseDamage + staffRank + strikeExtra
             foeHealth = max(0, foeHealth - harm)
-            log = strike
-                ? "The staff strike lands for \(harm)."
-                : "\(spell.title) lands for \(harm)."
+            if strike, oath == .heavyStaff {
+                log = "Heavy Staff strike lands for \(harm)."
+            } else if strike {
+                log = "The staff strike lands for \(harm)."
+            } else {
+                log = "\(spell.title) lands for \(harm)."
+            }
             if spell == .caveBreathe {
                 draw(upTo: hand.count + 1)
                 log += " The cave answers with another spell."

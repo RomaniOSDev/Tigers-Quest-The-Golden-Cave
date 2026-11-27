@@ -14,6 +14,7 @@ final class QuestStore: ObservableObject {
     @Published private(set) var staffRank: Int
     @Published private(set) var armorRank: Int
     @Published private(set) var step: ExpeditionStep
+    @Published private(set) var oath: BrazierOath
     @Published var reduceMotionPreference: Bool
 
     private let defaults: UserDefaults
@@ -30,6 +31,7 @@ final class QuestStore: ObservableObject {
             staffRank = snapshot.staffRank
             armorRank = snapshot.armorRank
             step = snapshot.step
+            oath = snapshot.oath ?? .quietPouch
         } else if let legacy = defaults.data(forKey: "quest.expedition.v1"),
                   let snapshot = try? JSONDecoder().decode(Snapshot.self, from: legacy) {
             gold = snapshot.gold
@@ -37,6 +39,7 @@ final class QuestStore: ObservableObject {
             staffRank = snapshot.staffRank
             armorRank = snapshot.armorRank
             step = Self.migrated(from: snapshot.step)
+            oath = .quietPouch
             save()
         } else {
             gold = 0
@@ -44,6 +47,7 @@ final class QuestStore: ObservableObject {
             staffRank = 0
             armorRank = 0
             step = .gallery
+            oath = .quietPouch
         }
     }
 
@@ -148,12 +152,19 @@ final class QuestStore: ObservableObject {
 
     private func makeOffer(_ foe: Foe, advances: Bool) -> FightOffer {
         FightOffer(
-            foe: foe,
+            foe: oath.shaped(foe),
             advances: advances,
             staffRank: staffRank,
             armorRank: armorRank,
-            playerMax: maxHealth
+            playerMax: maxHealth,
+            oath: oath
         )
+    }
+
+    func setOath(_ next: BrazierOath) {
+        guard oath != next else { return }
+        oath = next
+        save()
     }
 
     var staffCost: Int? {
@@ -173,6 +184,9 @@ final class QuestStore: ObservableObject {
             advance()
         } else {
             gold += max(4, foe.gold / 2)
+            if oath == .rubyHunger {
+                gems += max(1, foe.gems)
+            }
         }
         save()
     }
@@ -215,6 +229,7 @@ final class QuestStore: ObservableObject {
         staffRank = 0
         armorRank = 0
         step = .gallery
+        oath = .quietPouch
         save()
     }
 
@@ -239,7 +254,14 @@ final class QuestStore: ObservableObject {
     }
 
     private func save() {
-        let snapshot = Snapshot(gold: gold, gems: gems, staffRank: staffRank, armorRank: armorRank, step: step)
+        let snapshot = Snapshot(
+            gold: gold,
+            gems: gems,
+            staffRank: staffRank,
+            armorRank: armorRank,
+            step: step,
+            oath: oath
+        )
         if let data = try? JSONEncoder().encode(snapshot) {
             defaults.set(data, forKey: key)
         }
@@ -251,5 +273,6 @@ final class QuestStore: ObservableObject {
         var staffRank: Int
         var armorRank: Int
         var step: ExpeditionStep
+        var oath: BrazierOath?
     }
 }
